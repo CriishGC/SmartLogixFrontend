@@ -2,8 +2,11 @@ import {
     getShipmentRequest,
     getShipmentByTrackingRequest,
     createShipmentRequest,
+<<<<<<< HEAD
     updateShipmentRequest,
     deleteShipmentRequest,
+=======
+>>>>>>> f72c1283c0b3e69f495c4376d9a4292ddac891da
     updateShipmentStatusRequest
 } from "../api/shipmentApi"
 import { getRequiredAuthorizationHeader } from "./authService"
@@ -44,6 +47,7 @@ export async function createShipment({ orderNumber, destinationAddress, totalUni
     }, authorizationHeader)
 }
 
+<<<<<<< HEAD
 export async function updateShipment(trackingCode, { orderNumber, destinationAddress, totalUnits }) {
     const cleanCode = trackingCode?.trim()
     const cleanOrder = orderNumber?.trim()
@@ -71,6 +75,8 @@ export async function deleteShipment(trackingCode) {
     return deleteShipmentRequest(cleanCode, authorizationHeader)
 }
 
+=======
+>>>>>>> f72c1283c0b3e69f495c4376d9a4292ddac891da
 export async function updateShipmentStatus(trackingCode, status) {
     if (!SHIPMENT_STATUSES.includes(status)) {
         throw new Error("Estado de envio no valido")

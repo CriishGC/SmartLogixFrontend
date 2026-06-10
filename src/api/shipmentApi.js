@@ -22,6 +22,7 @@ export function createShipmentRequest(shipment, authorizationHeader) {
     })
 }
 
+<<<<<<< HEAD
 export function updateShipmentRequest(trackingCode, shipment, authorizationHeader) {
     return httpRequest(`/api/shipments/${trackingCode}`, {
         method: "PUT",
@@ -37,6 +38,8 @@ export function deleteShipmentRequest(trackingCode, authorizationHeader) {
     })
 }
 
+=======
+>>>>>>> f72c1283c0b3e69f495c4376d9a4292ddac891da
 export function updateShipmentStatusRequest(trackingCode, status, authorizationHeader) {
     return httpRequest(`/api/shipments/${trackingCode}/status?value=${status}`, {
         method: "PATCH",

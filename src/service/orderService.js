@@ -1,9 +1,13 @@
 import {
     getOrdersRequest,
     getOrderByNumberRequest,
+<<<<<<< HEAD
     createOrderRequest,
     updateOrderRequest,
     deleteOrderRequest
+=======
+    createOrderRequest
+>>>>>>> f72c1283c0b3e69f495c4376d9a4292ddac891da
 } from "../api/orderApi"
 import { getRequiredAuthorizationHeader } from "./authService"
 
@@ -52,6 +56,7 @@ export async function createOrder({ customerName, customerEmail, shippingAddress
         lines: validLines
     }, authorizationHeader)
 }
+<<<<<<< HEAD
 
 
 export async function updateOrder(orderNumber, orderData) {
@@ -101,3 +106,5 @@ function buildOrderPayload({ customerName, customerEmail, shippingAddress, lines
         lines: validLines
     }
 }
+=======
+>>>>>>> f72c1283c0b3e69f495c4376d9a4292ddac891da

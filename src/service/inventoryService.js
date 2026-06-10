@@ -2,8 +2,11 @@ import {
     getInventoryRequest,
     getInventoryBySkuRequest,
     createInventoryRequest,
+<<<<<<< HEAD
     updateInventoryRequest,
     deleteInventoryRequest,
+=======
+>>>>>>> f72c1283c0b3e69f495c4376d9a4292ddac891da
     checkAvailabilityRequest,
     reserveStockRequest,
     releaseStockRequest,
@@ -46,6 +49,7 @@ export async function createInventory({ sku, productName, warehouseCode, initial
     }, authorizationHeader)
 }
 
+<<<<<<< HEAD
 export async function updateInventory(sku, { productName, warehouseCode, initialQuantity, reorderLevel }) {
     if (!isNotBlank(sku) || !isNotBlank(productName) || !isNotBlank(warehouseCode)) {
         throw new Error("SKU, producto y bodega son obligatorios")
@@ -72,6 +76,8 @@ export async function deleteInventory(sku) {
     return deleteInventoryRequest(sku.trim(), authorizationHeader)
 }
 
+=======
+>>>>>>> f72c1283c0b3e69f495c4376d9a4292ddac891da
 export async function checkAvailability(sku, quantity) {
     if (Number(quantity) < 1) {
         throw new Error("La cantidad a consultar debe ser al menos 1")
