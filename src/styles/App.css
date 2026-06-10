@@ -207,7 +207,6 @@ tbody tr:hover { background: #f9fbfd; }
 .badge-error   { background: #fdecea; color: #c0392b; }
 .badge-info    { background: #e7f1fb; color: #1a5fc4; }
 .badge-neutral { background: var(--badge-bg); color: var(--text); }
-<<<<<<< HEAD
 
 /* ===== Botones CRUD ===== */
 .btn-danger {
@@ -215,9 +214,8 @@ tbody tr:hover { background: #f9fbfd; }
   color: #fff;
   border-color: #c0392b;
 }
+
 .btn-danger:hover {
   background: #a93226;
   border-color: #a93226;
 }
-=======
->>>>>>> f72c1283c0b3e69f495c4376d9a4292ddac891da

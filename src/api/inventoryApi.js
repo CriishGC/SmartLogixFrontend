@@ -1,8 +1,5 @@
 import { httpRequest } from "./httpClient"
 
-// El API solo conoce los endpoints del inventario y como enviar los datos.
-// No aplica reglas de negocio (eso vive en el service).
-
 export function getInventoryRequest(authorizationHeader) {
     return httpRequest("/api/inventory/items", {
         headers: { Authorization: authorizationHeader }
@@ -23,7 +20,6 @@ export function createInventoryRequest(item, authorizationHeader) {
     })
 }
 
-<<<<<<< HEAD
 export function updateInventoryRequest(sku, item, authorizationHeader) {
     return httpRequest(`/api/inventory/items/${sku}`, {
         method: "PUT",
@@ -39,8 +35,6 @@ export function deleteInventoryRequest(sku, authorizationHeader) {
     })
 }
 
-=======
->>>>>>> f72c1283c0b3e69f495c4376d9a4292ddac891da
 export function checkAvailabilityRequest(sku, quantity, authorizationHeader) {
     return httpRequest(`/api/inventory/items/${sku}/availability?quantity=${quantity}`, {
         headers: { Authorization: authorizationHeader }
