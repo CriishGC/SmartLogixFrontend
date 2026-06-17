@@ -1,4 +1,4 @@
-import { loginRequest } from "../api/authApi"
+import { loginRequest, registerRequest } from "../api/authApi"
 
 export async function login({ credential, password }) {
     const cleanCredential = credential.trim()
@@ -11,6 +11,27 @@ export async function login({ credential, password }) {
     // El service aplica reglas de negocio y delega la solicitud HTTP al API.
     return loginRequest({
         credential: cleanCredential,
+        password: cleanPassword
+    })
+}
+
+// NUEVA FUNCIÓN AGREGADA Y EXPORTADA
+export async function register({ username, email, password }) {
+    const cleanUsername = username.trim()
+    const cleanEmail = email.trim()
+    const cleanPassword = password.trim()
+
+    if(!cleanUsername || !cleanEmail || !cleanPassword){
+        throw new Error("Ingrese usuario, email y password")
+    }
+
+    if(cleanPassword.length < 6) {
+        throw new Error("La contraseña debe tener al menos 6 caracteres")
+    }
+
+    return registerRequest({
+        username: cleanUsername,
+        email: cleanEmail,
         password: cleanPassword
     })
 }

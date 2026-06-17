@@ -48,6 +48,14 @@ function LoginPage({ handleLoginSucces }) {
                         {loading ? "Ingresando..." : "Iniciar sesion"}
                     </button>
 
+                    {/*Enlace para ir al registro */}
+                    <div style={{ marginTop: '15px', textAlign: 'center', fontSize: '0.9rem' }}>
+                        <span>Registrate aqui </span>
+                        <a href="#/registro" style={{ color: '#0056b3', textDecoration: 'none', fontWeight: 'bold' }}>
+                            Regístrate aquí
+                        </a>
+                    </div>
+
                     <Alert type="error" message={message} />
                 </form>
 
