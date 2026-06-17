@@ -8,9 +8,6 @@ function App() {
   const { isLogin, user, loginSuccess, logout } = useAuth()
 
   function handleLoginSucces() {
-    if (!window.location.hash) {
-      window.location.hash = "#/inventory"
-    }
     loginSuccess()
   }
 
@@ -20,7 +17,7 @@ function App() {
 
   return (
     <DashboardLayout user={user} onLogout={logout}>
-      <AppRouter />
+      <AppRouter user={user} />
     </DashboardLayout>
   )
 }

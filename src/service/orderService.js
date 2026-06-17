@@ -3,8 +3,10 @@ import {
     getOrderByNumberRequest,
     createOrderRequest,
     updateOrderRequest,
-    deleteOrderRequest
+    deleteOrderRequest,
+    updateOrderShipmentRequest
 } from "../api/orderApi"
+
 import { getRequiredAuthorizationHeader } from "./authService"
 
 export async function getOrders() {
@@ -23,8 +25,15 @@ export async function getOrderByNumber(orderNumber) {
     return getOrderByNumberRequest(cleanNumber, authorizationHeader)
 }
 
-export async function createOrder({ customerName, customerEmail, shippingAddress, lines }) {
+export async function createOrder({
+    customerUsername,
+    customerName,
+    customerEmail,
+    shippingAddress,
+    lines
+}) {
     const payload = buildOrderPayload({
+        customerUsername,
         customerName,
         customerEmail,
         shippingAddress,
@@ -62,10 +71,32 @@ export async function deleteOrder(orderNumber) {
     return deleteOrderRequest(cleanNumber, authorizationHeader)
 }
 
-function buildOrderPayload({ customerName, customerEmail, shippingAddress, lines }) {
+export async function updateOrderShipment(orderNumber, trackingCode, shipmentStatus) {
+    const authorizationHeader = getRequiredAuthorizationHeader()
+
+    return updateOrderShipmentRequest(
+        orderNumber.trim(),
+        trackingCode.trim(),
+        shipmentStatus.trim(),
+        authorizationHeader
+    )
+}
+
+function buildOrderPayload({
+    customerUsername,
+    customerName,
+    customerEmail,
+    shippingAddress,
+    lines
+}) {
+    const cleanCustomerUsername = customerUsername?.trim().toLowerCase()
     const cleanName = customerName?.trim()
     const cleanEmail = customerEmail?.trim()
     const cleanAddress = shippingAddress?.trim()
+
+    if (!cleanCustomerUsername) {
+        throw new Error("Usuario dueño es obligatorio")
+    }
 
     if (!cleanName || !cleanEmail || !cleanAddress) {
         throw new Error("Nombre, email y direccion del cliente son obligatorios")
@@ -84,6 +115,7 @@ function buildOrderPayload({ customerName, customerEmail, shippingAddress, lines
     }
 
     return {
+        customerUsername: cleanCustomerUsername,
         customerName: cleanName,
         customerEmail: cleanEmail,
         shippingAddress: cleanAddress,

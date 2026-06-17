@@ -13,6 +13,7 @@ import FormField from "../components/FormField";
 const EMPTY_LINE = { sku: "", quantity: 1, unitPrice: 0 };
 
 const EMPTY_FORM = {
+    customerUsername: "",
     customerName: "",
     customerEmail: "",
     shippingAddress: "",
@@ -28,6 +29,15 @@ function OrderPage() {
     const [message, setMessage] = useState("");
     const [warning, setWarning] = useState("");
     const [actionError, setActionError] = useState("");
+
+    const user = JSON.parse(localStorage.getItem("user") || "{}");
+    const role = user?.role || "";
+
+    const isNormalUser =
+        role === "USER" ||
+        role === "ROLE_USER" ||
+        role === "CLIENTE" ||
+        role === "ROLE_CLIENTE";
 
     const isEditing = Boolean(editingOrderNumber);
 
@@ -70,6 +80,7 @@ function OrderPage() {
         setEditingOrderNumber(order.orderNumber);
 
         setForm({
+            customerUsername: order.customerUsername || "",
             customerName: order.customerName || "",
             customerEmail: order.customerEmail || "",
             shippingAddress: order.shippingAddress || "",
@@ -109,7 +120,8 @@ function OrderPage() {
                         `Se reservo el inventario` +
                         (created.trackingCode
                             ? ` y se genero el envio ${created.trackingCode}.`
-                            : ".")
+                            : ".") +
+                        ` Puntos acumulados: ${created.pointsEarned || 0}.`
                     );
                 }
             }
@@ -159,136 +171,156 @@ function OrderPage() {
         { key: "totalAmount", label: "Total", render: (o) => formatCurrency(o.totalAmount) },
         { key: "trackingCode", label: "Envio (tracking)", render: (o) => o.trackingCode || "-" },
         { key: "createdAt", label: "Creada", render: (o) => formatDateTime(o.createdAt) },
-        {
-            key: "actions",
-            label: "Acciones",
-            render: (o) => (
-                <div className="row-actions">
-                    <button className="btn-secondary" onClick={() => startEdit(o)}>
-                        Editar
-                    </button>
+        ...(!isNormalUser ? [
+            {
+                key: "actions",
+                label: "Acciones",
+                render: (o) => (
+                    <div className="row-actions">
+                        <button className="btn-secondary" onClick={() => startEdit(o)}>
+                            Editar
+                        </button>
 
-                    <button className="btn-danger" onClick={() => handleDelete(o.orderNumber)}>
-                        Eliminar
-                    </button>
-                </div>
-            )
-        }
+                        <button className="btn-danger" onClick={() => handleDelete(o.orderNumber)}>
+                            Eliminar
+                        </button>
+                    </div>
+                )
+            }
+        ] : [])
     ];
 
     return (
         <main className="page">
             <header className="page-header">
-                <h1>Pedidos</h1>
-                <p>Gestion de ordenes del microservicio order-service</p>
+                <h1>{isNormalUser ? "Mis pedidos" : "Pedidos"}</h1>
+                <p>
+                    {isNormalUser
+                        ? "Consulta tus pedidos registrados y su estado."
+                        : "Gestion de ordenes del microservicio order-service"}
+                </p>
             </header>
 
-            <p className="info-note">
-                Al crear un pedido, el backend reserva el inventario y genera el envio
-                automaticamente. Selecciona los productos desde el inventario.
-            </p>
+            {!isNormalUser && (
+                <>
+                    <p className="info-note">
+                        Al crear un pedido, el backend reserva el inventario y genera el envio
+                        automaticamente. Selecciona los productos desde el inventario.
+                    </p>
 
-            <Alert type="ok" message={message} />
-            <Alert type="warn" message={warning} />
-            <Alert type="error" message={actionError || error} />
+                    <Alert type="ok" message={message} />
+                    <Alert type="warn" message={warning} />
+                    <Alert type="error" message={actionError || error} />
 
-            <section className="card">
-                <h2>{isEditing ? `Editar pedido ${editingOrderNumber}` : "Crear pedido"}</h2>
+                    <section className="card">
+                        <h2>{isEditing ? `Editar pedido ${editingOrderNumber}` : "Crear pedido"}</h2>
 
-                <form onSubmit={handleSubmit}>
-                    <div className="form-grid">
-                        <FormField
-                            label="Cliente"
-                            value={form.customerName}
-                            onChange={(v) => handleFieldChange("customerName", v)}
-                            placeholder="Ana Torres"
-                        />
-
-                        <FormField
-                            label="Email"
-                            value={form.customerEmail}
-                            onChange={(v) => handleFieldChange("customerEmail", v)}
-                            placeholder="ana@cliente.cl"
-                        />
-
-                        <FormField
-                            label="Direccion de envio"
-                            value={form.shippingAddress}
-                            onChange={(v) => handleFieldChange("shippingAddress", v)}
-                            placeholder="Av. Providencia 1234, Santiago"
-                        />
-                    </div>
-
-                    <h3>Lineas del pedido</h3>
-
-                    {form.lines.map((line, index) => {
-                        const selected = inventory.find((it) => it.sku === line.sku);
-
-                        return (
-                            <div className="line-row" key={index}>
-                                <select
-                                    value={line.sku}
-                                    onChange={(e) => handleLineChange(index, "sku", e.target.value)}
-                                >
-                                    <option value="">-- Selecciona producto --</option>
-
-                                    {inventory.map((item) => (
-                                        <option key={item.sku} value={item.sku}>
-                                            {item.sku} - {item.productName} (disp: {item.availableQuantity})
-                                        </option>
-                                    ))}
-                                </select>
-
-                                <input
-                                    type="number"
-                                    min="1"
-                                    max={selected ? selected.availableQuantity : undefined}
-                                    placeholder="Cantidad"
-                                    value={line.quantity}
-                                    onChange={(e) => handleLineChange(index, "quantity", e.target.value)}
+                        <form onSubmit={handleSubmit}>
+                            <div className="form-grid">
+                                <FormField
+                                    label="Usuario dueño"
+                                    value={form.customerUsername}
+                                    onChange={(v) => handleFieldChange("customerUsername", v)}
+                                    placeholder="usuario"
+                                />
+                                <FormField
+                                    label="Cliente"
+                                    value={form.customerName}
+                                    onChange={(v) => handleFieldChange("customerName", v)}
+                                    placeholder="Ana Torres"
                                 />
 
-                                <input
-                                    type="number"
-                                    min="0"
-                                    placeholder="Precio unitario"
-                                    value={line.unitPrice}
-                                    onChange={(e) => handleLineChange(index, "unitPrice", e.target.value)}
+                                <FormField
+                                    label="Email"
+                                    value={form.customerEmail}
+                                    onChange={(v) => handleFieldChange("customerEmail", v)}
+                                    placeholder="ana@cliente.cl"
                                 />
 
-                                <button
-                                    type="button"
-                                    className="btn-secondary"
-                                    onClick={() => removeLine(index)}
-                                    disabled={form.lines.length === 1}
-                                >
-                                    Quitar
-                                </button>
+                                <FormField
+                                    label="Direccion de envio"
+                                    value={form.shippingAddress}
+                                    onChange={(v) => handleFieldChange("shippingAddress", v)}
+                                    placeholder="Av. Providencia 1234, Santiago"
+                                />
                             </div>
-                        );
-                    })}
 
-                    <div className="form-actions">
-                        <button type="button" className="btn-secondary" onClick={addLine}>
-                            + Agregar linea
-                        </button>
+                            <h3>Lineas del pedido</h3>
 
-                        <button type="submit">
-                            {isEditing ? "Actualizar pedido" : "Crear pedido"}
-                        </button>
+                            {form.lines.map((line, index) => {
+                                const selected = inventory.find((it) => it.sku === line.sku);
 
-                        {isEditing && (
-                            <button type="button" className="btn-secondary" onClick={resetForm}>
-                                Cancelar
-                            </button>
-                        )}
-                    </div>
-                </form>
-            </section>
+                                return (
+                                    <div className="line-row" key={index}>
+                                        <select
+                                            value={line.sku}
+                                            onChange={(e) => handleLineChange(index, "sku", e.target.value)}
+                                        >
+                                            <option value="">-- Selecciona producto --</option>
+
+                                            {inventory.map((item) => (
+                                                <option key={item.sku} value={item.sku}>
+                                                    {item.sku} - {item.productName} (disp: {item.availableQuantity})
+                                                </option>
+                                            ))}
+                                        </select>
+
+                                        <input
+                                            type="number"
+                                            min="1"
+                                            max={selected ? selected.availableQuantity : undefined}
+                                            placeholder="Cantidad"
+                                            value={line.quantity}
+                                            onChange={(e) => handleLineChange(index, "quantity", e.target.value)}
+                                        />
+
+                                        <input
+                                            type="number"
+                                            min="0"
+                                            placeholder="Precio unitario"
+                                            value={line.unitPrice}
+                                            onChange={(e) => handleLineChange(index, "unitPrice", e.target.value)}
+                                        />
+
+                                        <button
+                                            type="button"
+                                            className="btn-secondary"
+                                            onClick={() => removeLine(index)}
+                                            disabled={form.lines.length === 1}
+                                        >
+                                            Quitar
+                                        </button>
+                                    </div>
+                                );
+                            })}
+
+                            <div className="form-actions">
+                                <button type="button" className="btn-secondary" onClick={addLine}>
+                                    + Agregar linea
+                                </button>
+
+                                <button type="submit">
+                                    {isEditing ? "Actualizar pedido" : "Crear pedido"}
+                                </button>
+
+                                {isEditing && (
+                                    <button type="button" className="btn-secondary" onClick={resetForm}>
+                                        Cancelar
+                                    </button>
+                                )}
+                            </div>
+                        </form>
+                    </section>
+                </>
+            )}
+
+            {isNormalUser && (
+                <Alert type="error" message={error} />
+            )}
 
             <section className="card">
                 <div className="card-head">
-                    <h2>Pedidos registrados</h2>
+                    <h2>{isNormalUser ? "Mis pedidos registrados" : "Pedidos registrados"}</h2>
                     <button className="btn-secondary" onClick={reload}>
                         Refrescar
                     </button>

@@ -5,6 +5,21 @@ import { ROUTES, DEFAULT_ROUTE } from "../router/routes"
 function Sidebar({ user, onLogout }) {
     const current = useRouter(DEFAULT_ROUTE)
 
+    const role = user?.role || ""
+    const isNormalUser =
+        role === "USER" ||
+        role === "ROLE_USER" ||
+        role === "CLIENTE" ||
+        role === "ROLE_CLIENTE"
+
+    const visibleRoutes = isNormalUser
+        ? ROUTES.filter(
+            (route) =>
+                route.key === "order" ||
+                route.key === "points"
+        )
+        : ROUTES
+
     return (
         <aside className="sidebar">
             <div className="sidebar-brand">
@@ -13,7 +28,7 @@ function Sidebar({ user, onLogout }) {
             </div>
 
             <nav className="sidebar-nav">
-                {ROUTES.map((route) => (
+                {visibleRoutes.map((route) => (
                     <a
                         key={route.key}
                         href={route.hash}
@@ -31,7 +46,9 @@ function Sidebar({ user, onLogout }) {
                         <span>{user.role}</span>
                     </div>
                 )}
-                <button className="btn-secondary" onClick={onLogout}>Cerrar sesion</button>
+                <button className="btn-secondary" onClick={onLogout}>
+                    Cerrar sesion
+                </button>
             </div>
         </aside>
     )

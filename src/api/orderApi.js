@@ -36,3 +36,15 @@ export function deleteOrderRequest(orderNumber, authorizationHeader) {
         headers: { Authorization: authorizationHeader }
     })
 }
+export function updateOrderShipmentRequest(orderNumber, trackingCode, shipmentStatus, authorizationHeader) {
+    return httpRequest(
+        `/api/orders/${orderNumber}/shipment?trackingCode=${encodeURIComponent(trackingCode)}&shipmentStatus=${encodeURIComponent(shipmentStatus)}`,
+        {
+            method: "PATCH",
+            headers: {
+                Authorization: authorizationHeader
+            }
+        }
+    )
+}
+

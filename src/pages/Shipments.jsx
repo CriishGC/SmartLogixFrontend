@@ -8,7 +8,12 @@ import {
     updateShipmentStatus,
     SHIPMENT_STATUSES
 } from "../service/shipmentService";
-import { getOrders } from "../service/orderService";
+
+import {
+    getOrders,
+    updateOrderShipment
+} from "../service/orderService";
+
 import { useFetch } from "../hooks/useFetch";
 import { formatDate } from "../utils/formatters";
 import { shipmentStatus } from "../utils/statusLabels";
@@ -69,6 +74,13 @@ function ShipmentsPage() {
                 setMessage(`Envio ${updated.trackingCode} actualizado correctamente`);
             } else {
                 const created = await createShipment(form);
+
+                await updateOrderShipment(
+                    created.orderNumber,
+                    created.trackingCode,
+                    created.status
+                );
+
                 const s = shipmentStatus(created.status);
                 setMessage(`Envio creado. Tracking: ${created.trackingCode} | Estado: ${s.label}`);
             }
@@ -98,7 +110,7 @@ function ShipmentsPage() {
         }
     }
 
-    async function handleStatusChange(trackingCode) {
+    async function handleStatusChange(trackingCode, orderNumber) {
         setMessage("");
         setActionError("");
 
@@ -111,6 +123,11 @@ function ShipmentsPage() {
 
         try {
             await updateShipmentStatus(trackingCode, newStatus);
+
+            if (orderNumber) {
+                await updateOrderShipment(orderNumber, trackingCode, newStatus);
+            }
+
             setMessage(`Envio ${trackingCode} actualizado a ${shipmentStatus(newStatus).label}`);
             await reload();
         } catch (err) {
@@ -160,7 +177,7 @@ function ShipmentsPage() {
                         ))}
                     </select>
 
-                    <button onClick={() => handleStatusChange(s.trackingCode)}>
+                    <button onClick={() => handleStatusChange(s.trackingCode, s.orderNumber)}>
                         Aplicar
                     </button>
 
@@ -199,11 +216,40 @@ function ShipmentsPage() {
                         Pedido (orden)
                         <select
                             value={form.orderNumber}
-                            onChange={(e) => handleFieldChange("orderNumber", e.target.value)}
+                            onChange={(e) => {
+                                const selectedOrder = orders.find(
+                                    (o) => o.orderNumber === e.target.value
+                                );
+                            
+                                console.log("PEDIDO SELECCIONADO:", selectedOrder);
+                            
+                                setForm((prev) => ({
+                                    ...prev,
+                                    orderNumber: e.target.value,
+                                
+                                    // Prueba varios nombres posibles
+                                    destinationAddress:
+                                        selectedOrder?.shippingAddress ||
+                                        selectedOrder?.destinationAddress ||
+                                        selectedOrder?.address ||
+                                        selectedOrder?.customerAddress ||
+                                        "",
+                                
+                                    totalUnits:
+                                        selectedOrder?.lines?.reduce(
+                                            (sum, line) => sum + Number(line.quantity || 0),
+                                            0
+                                        ) || 1
+                                }));
+                            }}
                         >
                             <option value="">-- Selecciona pedido --</option>
+                        
                             {orders.map((o) => (
-                                <option key={o.orderNumber} value={o.orderNumber}>
+                                <option
+                                    key={o.orderNumber}
+                                    value={o.orderNumber}
+                                >
                                     {o.orderNumber} ({orderLabel(o)})
                                 </option>
                             ))}
