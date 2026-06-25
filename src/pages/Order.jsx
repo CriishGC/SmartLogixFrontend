@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import { getOrders, createOrder, updateOrder, deleteOrder } from "../service/orderService";
 import { getInventory } from "../service/inventoryService";
+import { getBenefits } from "../service/pointsService";
 import { useFetch } from "../hooks/useFetch";
 import { formatCurrency, formatDateTime } from "../utils/formatters";
 import { orderStatus } from "../utils/statusLabels";
@@ -17,12 +18,14 @@ const EMPTY_FORM = {
     customerName: "",
     customerEmail: "",
     shippingAddress: "",
+    benefitId: "",
     lines: [{ ...EMPTY_LINE }]
 };
 
 function OrderPage() {
     const { data: orders, loading, error, reload } = useFetch(getOrders);
     const { data: inventory } = useFetch(getInventory);
+    const { data: benefits } = useFetch(getBenefits);
 
     const [form, setForm] = useState(EMPTY_FORM);
     const [editingOrderNumber, setEditingOrderNumber] = useState(null);
@@ -84,6 +87,7 @@ function OrderPage() {
             customerName: order.customerName || "",
             customerEmail: order.customerEmail || "",
             shippingAddress: order.shippingAddress || "",
+            benefitId: order.benefitId || "",
             lines: order.lines?.length
                 ? order.lines.map((line) => ({
                     sku: line.sku,
@@ -243,6 +247,22 @@ function OrderPage() {
                                     onChange={(v) => handleFieldChange("shippingAddress", v)}
                                     placeholder="Av. Providencia 1234, Santiago"
                                 />
+
+                                <label>
+                                    Aplicar Beneficio
+                                    <select
+                                        value={form.benefitId}
+                                        onChange={(e) => handleFieldChange("benefitId", e.target.value)}
+                                        disabled={isEditing}
+                                    >
+                                        <option value="">-- Sin beneficio --</option>
+                                        {benefits?.map((b) => (
+                                            <option key={b.id} value={b.id}>
+                                                {b.name} (Requiere {b.requiredPoints} pts)
+                                            </option>
+                                        ))}
+                                    </select>
+                                </label>
                             </div>
 
                             <h3>Lineas del pedido</h3>

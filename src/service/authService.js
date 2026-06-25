@@ -1,4 +1,4 @@
-import { loginRequest } from "../api/authApi"
+import { loginRequest, registerRequest } from "../api/authApi"
 
 export async function login({ credential, password }) {
     const cleanCredential = credential.trim()
@@ -8,9 +8,24 @@ export async function login({ credential, password }) {
         throw new Error("Ingrese usuario y password")
     }
 
-    // El service aplica reglas de negocio y delega la solicitud HTTP al API.
     return loginRequest({
         credential: cleanCredential,
+        password: cleanPassword
+    })
+}
+
+export async function register({ username, email, password }) {
+    const cleanUsername = username.trim()
+    const cleanEmail = email.trim()
+    const cleanPassword = password.trim()
+
+    if(!cleanUsername || !cleanEmail || !cleanPassword){
+        throw new Error("Todos los campos son obligatorios")
+    }
+
+    return registerRequest({
+        username: cleanUsername,
+        email: cleanEmail,
         password: cleanPassword
     })
 }

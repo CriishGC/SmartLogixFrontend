@@ -30,14 +30,16 @@ export async function createOrder({
     customerName,
     customerEmail,
     shippingAddress,
-    lines
+    lines,
+    benefitId
 }) {
     const payload = buildOrderPayload({
         customerUsername,
         customerName,
         customerEmail,
         shippingAddress,
-        lines
+        lines,
+        benefitId
     })
 
     const authorizationHeader = getRequiredAuthorizationHeader()
@@ -87,7 +89,8 @@ function buildOrderPayload({
     customerName,
     customerEmail,
     shippingAddress,
-    lines
+    lines,
+    benefitId
 }) {
     const cleanCustomerUsername = customerUsername?.trim().toLowerCase()
     const cleanName = customerName?.trim()
@@ -114,11 +117,17 @@ function buildOrderPayload({
         throw new Error("Debe agregar al menos una linea con SKU y cantidad")
     }
 
-    return {
+    const payload = {
         customerUsername: cleanCustomerUsername,
         customerName: cleanName,
         customerEmail: cleanEmail,
         shippingAddress: cleanAddress,
         lines: validLines
     }
+
+    if (benefitId) {
+        payload.benefitId = Number(benefitId)
+    }
+
+    return payload
 }

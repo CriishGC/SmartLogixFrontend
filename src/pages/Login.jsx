@@ -1,9 +1,8 @@
 import { useState } from "react"
-
 import { login, saveLoginSession } from "../service/authService"
 import Alert from "../components/Alert"
 
-function LoginPage({ handleLoginSucces }) {
+function LoginPage({ handleLoginSucces, onGoToRegister }) {
     const [credential, setCredential] = useState("")
     const [password, setPassword] = useState("")
     const [message, setMessage] = useState("")
@@ -32,7 +31,7 @@ function LoginPage({ handleLoginSucces }) {
 
                 <form onSubmit={handleSubmit}>
                     <label>
-                        Usuario
+                        Usuario o Correo
                         <input value={credential}
                             onChange={(e) => setCredential(e.target.value)}
                             placeholder="admin" autoComplete="username" />
@@ -46,6 +45,10 @@ function LoginPage({ handleLoginSucces }) {
 
                     <button type="submit" disabled={loading}>
                         {loading ? "Ingresando..." : "Iniciar sesion"}
+                    </button>
+                    
+                    <button type="button" className="btn-secondary" onClick={onGoToRegister} style={{ marginTop: "10px" }}>
+                        Registrarse
                     </button>
 
                     <Alert type="error" message={message} />
