@@ -15,10 +15,15 @@ function Sidebar({ user, onLogout }) {
     const visibleRoutes = isNormalUser
         ? ROUTES.filter(
             (route) =>
+                route.key === "store" ||
                 route.key === "order" ||
                 route.key === "points"
         )
-        : ROUTES
+        : ROUTES.filter(
+            (route) => 
+                route.key !== "store" && 
+                route.key !== "points"
+        )
 
     return (
         <aside className="sidebar">

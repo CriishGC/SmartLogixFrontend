@@ -11,7 +11,7 @@ function AppRouter({ user }) {
         role === "CLIENTE" ||
         role === "ROLE_CLIENTE"
 
-    const current = useRouter(isNormalUser ? "points" : DEFAULT_ROUTE)
+    const current = useRouter(isNormalUser ? "store" : DEFAULT_ROUTE)
 
     let route =
         ROUTES.find((r) => r.key === current) ||
@@ -20,12 +20,13 @@ function AppRouter({ user }) {
     if (
         isNormalUser &&
         route.key !== "order" &&
-        route.key !== "points"
+        route.key !== "points" &&
+        route.key !== "store"
     ) {
-        window.location.hash = "#/order"
+        window.location.hash = "#/store"
     
         route = ROUTES.find(
-            (r) => r.key === "order"
+            (r) => r.key === "store"
         )
     }
     

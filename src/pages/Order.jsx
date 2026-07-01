@@ -16,6 +16,7 @@ import Alert from "../components/Alert"
 import DataTable from "../components/DataTable"
 import Badge from "../components/Badge"
 import FormField from "../components/FormField"
+import Receipt from "../components/Receipt"
 
 const EMPTY_LINE = {
     sku: "",
@@ -38,6 +39,7 @@ function OrderPage() {
 
     const [form, setForm] = useState(EMPTY_FORM)
     const [editingOrderNumber, setEditingOrderNumber] = useState(null)
+    const [viewingReceipt, setViewingReceipt] = useState(null) // Nuevo estado para la boleta
     const [message, setMessage] = useState("")
     const [warning, setWarning] = useState("")
     const [actionError, setActionError] = useState("")
@@ -54,6 +56,12 @@ function OrderPage() {
 
     const isEditing = Boolean(editingOrderNumber)
     const inventoryItems = inventory || []
+
+    // Mapeamos el inventario para que la boleta sepa el nombre del producto
+    const mappedInventoryForReceipt = inventoryItems.map(item => ({
+        sku: item.sku,
+        productName: item.productName
+    }))
 
     function handleFieldChange(field, value) {
         setForm((prev) => ({
@@ -266,32 +274,25 @@ function OrderPage() {
             render: (order) => formatCurrency(order.totalAmount)
         },
         {
-            key: "pointsRedeemed",
-            label: "Puntos usados",
-            render: (order) => order.pointsRedeemed || 0
-        },
-        {
-            key: "pointsEarned",
-            label: "Puntos ganados",
-            render: (order) => order.pointsEarned || 0
-        },
-        {
-            key: "trackingCode",
-            label: "Envio",
-            render: (order) => order.trackingCode || "-"
-        },
-        {
             key: "createdAt",
             label: "Creada",
             render: (order) => formatDateTime(order.createdAt)
         },
-        ...(!isNormalUser
-            ? [
-                {
-                    key: "actions",
-                    label: "Acciones",
-                    render: (order) => (
-                        <div className="row-actions">
+        {
+            key: "actions",
+            label: "Acciones",
+            render: (order) => (
+                <div className="row-actions">
+                    <button
+                        style={{ backgroundColor: '#2563eb', color: 'white', padding: '6px 12px', borderRadius: '4px', border: 'none', cursor: 'pointer', fontWeight: 'bold' }}
+                        onClick={() => setViewingReceipt(order)}
+                        disabled={submitting}
+                    >
+                        📄 Boleta
+                    </button>
+
+                    {!isNormalUser && (
+                        <>
                             <button
                                 className="btn-secondary"
                                 onClick={() => startEdit(order)}
@@ -307,12 +308,33 @@ function OrderPage() {
                             >
                                 Eliminar
                             </button>
-                        </div>
-                    )
-                }
-            ]
-            : [])
+                        </>
+                    )}
+                </div>
+            )
+        }
     ]
+
+    // Si estamos viendo una boleta, renderizamos el componente de boleta ocupando la pantalla
+    if (viewingReceipt) {
+        return (
+            <main className="page">
+                <div style={{ marginBottom: '20px' }}>
+                    <button 
+                        className="btn-secondary" 
+                        onClick={() => setViewingReceipt(null)}
+                    >
+                        ← Volver a Pedidos
+                    </button>
+                </div>
+                <Receipt 
+                    order={viewingReceipt} 
+                    cartItems={mappedInventoryForReceipt} 
+                    onClose={() => setViewingReceipt(null)} 
+                />
+            </main>
+        )
+    }
 
     return (
         <main className="page">
