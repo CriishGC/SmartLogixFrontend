@@ -10,3 +10,15 @@ export function loginRequest({ credential, password }) {
         })
     })
 }
+
+//funcion de registro
+export function registerRequest({ username, email, password }) {
+    return httpRequest("/api/auth/register", {
+        method: "POST",
+        body: JSON.stringify({
+            username,
+            email,
+            password
+        })
+    })
+}

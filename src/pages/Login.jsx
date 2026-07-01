@@ -1,13 +1,19 @@
 import { useState } from "react"
-
 import { login, saveLoginSession } from "../service/authService"
 import Alert from "../components/Alert"
+import RegisterPage from "./Register"
 
 function LoginPage({ handleLoginSucces }) {
     const [credential, setCredential] = useState("")
     const [password, setPassword] = useState("")
     const [message, setMessage] = useState("")
     const [loading, setLoading] = useState(false)
+    const [showRegister, setShowRegister] = useState(false) // Estado para alternar pantallas
+
+    // Si el usuario quiere registrarse, renderizamos el componente RegisterPage
+    if (showRegister) {
+        return <RegisterPage onBackToLogin={() => setShowRegister(false)} />
+    }
 
     async function handleSubmit(event) {
         event.preventDefault()
@@ -32,13 +38,13 @@ function LoginPage({ handleLoginSucces }) {
 
                 <form onSubmit={handleSubmit}>
                     <label>
-                        Usuario
+                        Usuario o Correo
                         <input value={credential}
                             onChange={(e) => setCredential(e.target.value)}
-                            placeholder="admin" autoComplete="username" />
+                            placeholder="admin o admin@correo.com" autoComplete="username" />
                     </label>
                     <label>
-                        Contrasena
+                        Contraseña
                         <input type="password" value={password}
                             onChange={(e) => setPassword(e.target.value)}
                             placeholder="admin123" autoComplete="current-password" />
@@ -51,11 +57,24 @@ function LoginPage({ handleLoginSucces }) {
                     <Alert type="error" message={message} />
                 </form>
 
-                <div className="login-hint">
-                    <strong>Usuarios de prueba:</strong>
-                    <span>admin / admin123</span>
-                    <span>usuario / user123</span>
-                    <span>bodeguero / bodega123</span>
+                <div className="login-hint" style={{ marginTop: '1rem', display: 'flex', flexDirection: 'column', gap: '15px' }}>
+                    <div style={{ textAlign: 'center' }}>
+                        <span>¿No tienes cuenta? </span>
+                        <a 
+                            href="#" 
+                            onClick={(e) => { e.preventDefault(); setShowRegister(true); }} 
+                            style={{ color: '#2563eb', textDecoration: 'underline', cursor: 'pointer', fontWeight: 'bold' }}
+                        >
+                            Regístrate aquí
+                        </a>
+                    </div>
+                    
+                    <div style={{ paddingTop: '10px', borderTop: '1px solid #e5e7eb' }}>
+                        <strong>Usuarios de prueba:</strong>
+                        <span style={{ display: 'block', marginTop: '4px' }}>admin / admin123</span>
+                        <span style={{ display: 'block' }}>usuario / user123</span>
+                        <span style={{ display: 'block' }}>bodeguero / bodega123</span>
+                    </div>
                 </div>
             </div>
         </main>
