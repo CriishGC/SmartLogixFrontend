@@ -1,0 +1,13 @@
+# Docker Compose del frontend SmartLogix.
+# Levanta el frontend (React + Vite) servido por Nginx en el puerto 5173.
+# El backend (api-gateway) debe estar corriendo en localhost:8080.
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: smartlogix/frontend:latest
+    container_name: smartlogix-frontend
+    restart: unless-stopped
+    ports:
+      - "5173:80"
