@@ -1,8 +1,5 @@
 import { httpRequest } from "./httpClient"
 
-// El API solo conoce los endpoints del inventario y como enviar los datos.
-// No aplica reglas de negocio (eso vive en el service).
-
 export function getInventoryRequest(authorizationHeader) {
     return httpRequest("/api/inventory/items", {
         headers: { Authorization: authorizationHeader }
@@ -20,6 +17,21 @@ export function createInventoryRequest(item, authorizationHeader) {
         method: "POST",
         headers: { Authorization: authorizationHeader },
         body: JSON.stringify(item)
+    })
+}
+
+export function updateInventoryRequest(sku, item, authorizationHeader) {
+    return httpRequest(`/api/inventory/items/${sku}`, {
+        method: "PUT",
+        headers: { Authorization: authorizationHeader },
+        body: JSON.stringify(item)
+    })
+}
+
+export function deleteInventoryRequest(sku, authorizationHeader) {
+    return httpRequest(`/api/inventory/items/${sku}`, {
+        method: "DELETE",
+        headers: { Authorization: authorizationHeader }
     })
 }
 

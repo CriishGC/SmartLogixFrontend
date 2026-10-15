@@ -1,11 +1,11 @@
 import {
     getOrdersRequest,
     getOrderByNumberRequest,
-    createOrderRequest
+    createOrderRequest,
+    updateOrderRequest,
+    deleteOrderRequest
 } from "../api/orderApi"
 import { getRequiredAuthorizationHeader } from "./authService"
-
-// El service valida sesion y reglas de negocio antes de pedir datos al backend.
 
 export async function getOrders() {
     const authorizationHeader = getRequiredAuthorizationHeader()
@@ -14,14 +14,55 @@ export async function getOrders() {
 
 export async function getOrderByNumber(orderNumber) {
     const cleanNumber = orderNumber?.trim()
+
     if (!cleanNumber) {
         throw new Error("El numero de orden es obligatorio")
     }
+
     const authorizationHeader = getRequiredAuthorizationHeader()
     return getOrderByNumberRequest(cleanNumber, authorizationHeader)
 }
 
 export async function createOrder({ customerName, customerEmail, shippingAddress, lines }) {
+    const payload = buildOrderPayload({
+        customerName,
+        customerEmail,
+        shippingAddress,
+        lines
+    })
+
+    const authorizationHeader = getRequiredAuthorizationHeader()
+
+    return createOrderRequest(payload, authorizationHeader)
+}
+
+export async function updateOrder(orderNumber, orderData) {
+    const cleanNumber = orderNumber?.trim()
+
+    if (!cleanNumber) {
+        throw new Error("El numero de orden es obligatorio")
+    }
+
+    const payload = buildOrderPayload(orderData)
+
+    const authorizationHeader = getRequiredAuthorizationHeader()
+
+    return updateOrderRequest(cleanNumber, payload, authorizationHeader)
+}
+
+export async function deleteOrder(orderNumber) {
+    const cleanNumber = orderNumber?.trim()
+
+    if (!cleanNumber) {
+        throw new Error("El numero de orden es obligatorio")
+    }
+
+    const authorizationHeader = getRequiredAuthorizationHeader()
+
+    return deleteOrderRequest(cleanNumber, authorizationHeader)
+}
+
+function buildOrderPayload({ customerName, customerEmail, shippingAddress, lines }) {
     const cleanName = customerName?.trim()
     const cleanEmail = customerEmail?.trim()
     const cleanAddress = shippingAddress?.trim()
@@ -42,11 +83,10 @@ export async function createOrder({ customerName, customerEmail, shippingAddress
         throw new Error("Debe agregar al menos una linea con SKU y cantidad")
     }
 
-    const authorizationHeader = getRequiredAuthorizationHeader()
-    return createOrderRequest({
+    return {
         customerName: cleanName,
         customerEmail: cleanEmail,
         shippingAddress: cleanAddress,
         lines: validLines
-    }, authorizationHeader)
+    }
 }

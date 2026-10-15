@@ -21,3 +21,18 @@ export function createOrderRequest(order, authorizationHeader) {
         body: JSON.stringify(order)
     })
 }
+
+export function updateOrderRequest(orderNumber, order, authorizationHeader) {
+    return httpRequest(`/api/orders/${orderNumber}`, {
+        method: "PUT",
+        headers: { Authorization: authorizationHeader },
+        body: JSON.stringify(order)
+    })
+}
+
+export function deleteOrderRequest(orderNumber, authorizationHeader) {
+    return httpRequest(`/api/orders/${orderNumber}`, {
+        method: "DELETE",
+        headers: { Authorization: authorizationHeader }
+    })
+}

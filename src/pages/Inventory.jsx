@@ -3,6 +3,8 @@ import { useState } from "react";
 import {
     getInventory,
     createInventory,
+    updateInventory,
+    deleteInventory,
     reserveStock,
     releaseStock,
     dispatchStock
@@ -24,22 +26,71 @@ function InventoryPage() {
     const { data: inventory, loading, error, reload } = useFetch(getInventory);
 
     const [form, setForm] = useState(EMPTY_FORM);
+    const [editingSku, setEditingSku] = useState(null);
     const [actionQty, setActionQty] = useState({});
     const [message, setMessage] = useState("");
     const [actionError, setActionError] = useState("");
+
+    const isEditing = Boolean(editingSku);
 
     function handleFormChange(field, value) {
         setForm((prev) => ({ ...prev, [field]: value }));
     }
 
-    async function handleCreate(event) {
+    function resetForm() {
+        setForm(EMPTY_FORM);
+        setEditingSku(null);
+    }
+
+    function startEdit(item) {
+        setMessage("");
+        setActionError("");
+
+        setEditingSku(item.sku);
+        setForm({
+            sku: item.sku,
+            productName: item.productName,
+            warehouseCode: item.warehouseCode,
+            initialQuantity: item.availableQuantity,
+            reorderLevel: item.reorderLevel
+        });
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function handleSubmit(event) {
         event.preventDefault();
         setMessage("");
         setActionError("");
+
         try {
-            await createInventory(form);
-            setMessage(`Producto ${form.sku} creado correctamente`);
-            setForm(EMPTY_FORM);
+            if (isEditing) {
+                await updateInventory(editingSku, form);
+                setMessage(`Producto ${editingSku} actualizado correctamente`);
+            } else {
+                await createInventory(form);
+                setMessage(`Producto ${form.sku} creado correctamente`);
+            }
+
+            resetForm();
+            await reload();
+        } catch (err) {
+            setActionError(err.message);
+        }
+    }
+
+    async function handleDelete(sku) {
+        setMessage("");
+        setActionError("");
+
+        try {
+            await deleteInventory(sku);
+            setMessage(`Producto ${sku} eliminado correctamente`);
+
+            if (editingSku === sku) {
+                resetForm();
+            }
+
             await reload();
         } catch (err) {
             setActionError(err.message);
@@ -49,12 +100,15 @@ function InventoryPage() {
     async function handleStockAction(sku, action) {
         setMessage("");
         setActionError("");
+
         const quantity = actionQty[sku] || 1;
+
         try {
             if (action === "reserve") await reserveStock(sku, quantity);
             if (action === "release") await releaseStock(sku, quantity);
             if (action === "dispatch") await dispatchStock(sku, quantity);
-            setMessage(`Accion "${action}" aplicada a ${sku} (cantidad ${quantity})`);
+
+            setMessage(`Accion "${action}" aplicada a ${sku} cantidad ${quantity}`);
             await reload();
         } catch (err) {
             setActionError(err.message);
@@ -69,20 +123,53 @@ function InventoryPage() {
         { key: "reservedQuantity", label: "Reservado" },
         { key: "reorderLevel", label: "Reorden" },
         {
-            key: "qty", label: "Cantidad", render: (item) => (
-                <input className="qty-input" type="number" min="1"
+            key: "qty",
+            label: "Cantidad",
+            render: (item) => (
+                <input
+                    className="qty-input"
+                    type="number"
+                    min="1"
                     value={actionQty[item.sku] || 1}
                     onChange={(e) =>
-                        setActionQty((prev) => ({ ...prev, [item.sku]: Number(e.target.value) }))
-                    } />
+                        setActionQty((prev) => ({
+                            ...prev,
+                            [item.sku]: Number(e.target.value)
+                        }))
+                    }
+                />
             )
         },
         {
-            key: "actions", label: "Acciones", render: (item) => (
+            key: "actions",
+            label: "Acciones",
+            render: (item) => (
                 <div className="row-actions">
-                    <button onClick={() => handleStockAction(item.sku, "reserve")}>Reservar</button>
-                    <button onClick={() => handleStockAction(item.sku, "release")}>Liberar</button>
-                    <button onClick={() => handleStockAction(item.sku, "dispatch")}>Despachar</button>
+                    <button onClick={() => handleStockAction(item.sku, "reserve")}>
+                        Reservar
+                    </button>
+
+                    <button onClick={() => handleStockAction(item.sku, "release")}>
+                        Liberar
+                    </button>
+
+                    <button onClick={() => handleStockAction(item.sku, "dispatch")}>
+                        Despachar
+                    </button>
+
+                    <button
+                        className="btn-secondary"
+                        onClick={() => startEdit(item)}
+                    >
+                        Editar
+                    </button>
+
+                    <button
+                        className="btn-danger"
+                        onClick={() => handleDelete(item.sku)}
+                    >
+                        Eliminar
+                    </button>
                 </div>
             )
         }
@@ -99,20 +186,60 @@ function InventoryPage() {
             <Alert type="error" message={actionError || error} />
 
             <section className="card">
-                <h2>Crear producto</h2>
-                <form className="form-grid" onSubmit={handleCreate}>
-                    <FormField label="SKU" value={form.sku}
-                        onChange={(v) => handleFormChange("sku", v)} placeholder="SKU-4001" />
-                    <FormField label="Producto" value={form.productName}
-                        onChange={(v) => handleFormChange("productName", v)} placeholder="Webcam HD" />
-                    <FormField label="Bodega" value={form.warehouseCode}
-                        onChange={(v) => handleFormChange("warehouseCode", v)} placeholder="WH-SCL-01" />
-                    <FormField label="Cantidad inicial" type="number" min="0" value={form.initialQuantity}
-                        onChange={(v) => handleFormChange("initialQuantity", v)} />
-                    <FormField label="Nivel de reorden" type="number" min="0" value={form.reorderLevel}
-                        onChange={(v) => handleFormChange("reorderLevel", v)} />
+                <h2>{isEditing ? `Editar producto ${editingSku}` : "Crear producto"}</h2>
+
+                <form className="form-grid" onSubmit={handleSubmit}>
+                    <FormField
+                        label="SKU"
+                        value={form.sku}
+                        onChange={(v) => handleFormChange("sku", v)}
+                        placeholder="SKU-4001"
+                    />
+
+                    <FormField
+                        label="Producto"
+                        value={form.productName}
+                        onChange={(v) => handleFormChange("productName", v)}
+                        placeholder="Webcam HD"
+                    />
+
+                    <FormField
+                        label="Bodega"
+                        value={form.warehouseCode}
+                        onChange={(v) => handleFormChange("warehouseCode", v)}
+                        placeholder="WH-SCL-01"
+                    />
+
+                    <FormField
+                        label="Cantidad disponible"
+                        type="number"
+                        min="0"
+                        value={form.initialQuantity}
+                        onChange={(v) => handleFormChange("initialQuantity", v)}
+                    />
+
+                    <FormField
+                        label="Nivel de reorden"
+                        type="number"
+                        min="0"
+                        value={form.reorderLevel}
+                        onChange={(v) => handleFormChange("reorderLevel", v)}
+                    />
+
                     <div className="form-actions">
-                        <button type="submit">Crear producto</button>
+                        <button type="submit">
+                            {isEditing ? "Actualizar producto" : "Crear producto"}
+                        </button>
+
+                        {isEditing && (
+                            <button
+                                type="button"
+                                className="btn-secondary"
+                                onClick={resetForm}
+                            >
+                                Cancelar
+                            </button>
+                        )}
                     </div>
                 </form>
             </section>
@@ -120,10 +247,19 @@ function InventoryPage() {
             <section className="card">
                 <div className="card-head">
                     <h2>Productos en inventario</h2>
-                    <button className="btn-secondary" onClick={reload}>Refrescar</button>
+
+                    <button className="btn-secondary" onClick={reload}>
+                        Refrescar
+                    </button>
                 </div>
-                <DataTable columns={columns} data={inventory} rowKey="sku"
-                    loading={loading} emptyMessage="No hay productos registrados." />
+
+                <DataTable
+                    columns={columns}
+                    data={inventory}
+                    rowKey="sku"
+                    loading={loading}
+                    emptyMessage="No hay productos registrados."
+                />
             </section>
         </main>
     );

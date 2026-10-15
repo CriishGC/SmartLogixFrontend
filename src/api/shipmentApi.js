@@ -22,6 +22,21 @@ export function createShipmentRequest(shipment, authorizationHeader) {
     })
 }
 
+export function updateShipmentRequest(trackingCode, shipment, authorizationHeader) {
+    return httpRequest(`/api/shipments/${trackingCode}`, {
+        method: "PUT",
+        headers: { Authorization: authorizationHeader },
+        body: JSON.stringify(shipment)
+    })
+}
+
+export function deleteShipmentRequest(trackingCode, authorizationHeader) {
+    return httpRequest(`/api/shipments/${trackingCode}`, {
+        method: "DELETE",
+        headers: { Authorization: authorizationHeader }
+    })
+}
+
 export function updateShipmentStatusRequest(trackingCode, status, authorizationHeader) {
     return httpRequest(`/api/shipments/${trackingCode}/status?value=${status}`, {
         method: "PATCH",
